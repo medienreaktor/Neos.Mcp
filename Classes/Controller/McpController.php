@@ -13,6 +13,7 @@ use Neos\Flow\Mvc\ActionRequest;
 use Neos\Flow\Mvc\Controller\ControllerInterface;
 use Neos\Flow\ObjectManagement\ObjectManagerInterface;
 use Neos\Mcp\McpServers;
+use Neos\Mcp\ToolCatalogs;
 use Neos\OAuth\Security\AuthorizationServerMetadata;
 use Neos\OAuth\Security\IssuerNotConfigured;
 use Neos\OAuth\Security\OAuthContext;
@@ -39,6 +40,7 @@ final readonly class McpController implements ControllerInterface
     public function __construct(
         private McpServers $servers,
         private CompiledApis $compiledApis,
+        private ToolCatalogs $toolCatalogs,
         private OAuthContext $oauthContext,
         private ProtectedResources $protectedResources,
         private AuthorizationServerMetadata $authorizationServer,
@@ -56,6 +58,9 @@ final readonly class McpController implements ControllerInterface
         }
         $httpRequest = $request->getHttpRequest();
         $protectedResource = $this->servers->protectedResource($serverName);
+        if ($protectedResource !== null) {
+            $this->assertServedAsResource($serverName, $protectedResource);
+        }
         if ($protectedResource !== null && $this->oauthContext->authenticatedGrant() === null) {
             return $this->unauthorized($protectedResource, $httpRequest->hasHeader('Authorization'));
         }
@@ -73,11 +78,9 @@ final readonly class McpController implements ControllerInterface
         $apis = [];
         $authContextProviders = [];
         foreach ($this->servers->apis($serverName) as $apiName) {
-            $apis[] = ExposedApi::fromCompiledApi(
-                $this->compiledApis->get($apiName),
+            $apis[] = new ExposedApi(
+                $this->toolCatalogs->for($this->compiledApis->get($apiName), $includedTags !== [] ? $includedTags : null, $this->servers->excludedTags($serverName)),
                 $this->compiledApis->requestHandler($apiName),
-                $includedTags !== [] ? $includedTags : null,
-                $this->servers->excludedTags($serverName),
                 '/' . $this->compiledApis->uriPrefix($apiName),
             );
             $authContextProvider = $this->authContextProvider($apiName);
@@ -112,6 +115,28 @@ final readonly class McpController implements ControllerInterface
             ],
             $this->logger,
         );
+    }
+
+    /**
+     * Neos.OAuth checks a token's audience against the resource whose path the request is under. That must be the
+     * server's own resource, or tokens of another one would be accepted, e.g. of the API with the server under
+     * `api/mcp`: such a configuration fails loudly instead
+     */
+    private function assertServedAsResource(string $serverName, string $protectedResource): void
+    {
+        $uriPrefix = $this->servers->uriPrefix($serverName);
+        $match = null;
+        $matchLength = -1;
+        foreach ($this->protectedResources->all() as $key => $resource) {
+            $path = trim($resource['path'], '/');
+            if (str_starts_with($uriPrefix . '/', $path . '/') && strlen($path) > $matchLength) {
+                $match = $key;
+                $matchLength = strlen($path);
+            }
+        }
+        if ($match !== $protectedResource) {
+            throw new \InvalidArgumentException(sprintf('The MCP server "%s" is served under "%s", which is %s, not of its protectedResource "%s": give that resource the path "%s"', $serverName, $uriPrefix, $match !== null ? sprintf('the path of the protected resource "%s"', $match) : 'no protected resource\'s path', $protectedResource, $uriPrefix), 1792000203);
+        }
     }
 
     /**

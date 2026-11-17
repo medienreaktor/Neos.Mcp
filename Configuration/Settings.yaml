@@ -45,8 +45,8 @@ Neos:
         # The key of the server in Neos.OAuth.protectedResources (below): requests need an access token for it, and
         # get a 401 pointing to its metadata otherwise
         protectedResource: 'Neos.Mcp:Neos'
-        # Hosts the Origin header (or, without one, the Host header) may name, against DNS rebinding. The issuer's
-        # host is always allowed
+        # Hosts the Host header may name, against DNS rebinding; an Origin header must be the request's own origin.
+        # The issuer's host is always allowed
         allowedHosts: ['localhost', '127.0.0.1', '[::1]']
 
   OAuth:
