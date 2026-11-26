@@ -12,6 +12,7 @@ use Neos\Flow\Configuration\ConfigurationManager;
 use Neos\Flow\Mvc\ActionRequest;
 use Neos\Flow\Mvc\Controller\ControllerInterface;
 use Neos\Flow\ObjectManagement\ObjectManagerInterface;
+use Neos\Mcp\McpAppExtension;
 use Neos\Mcp\McpServers;
 use Neos\Mcp\ToolCatalogs;
 use Neos\OAuth\Security\AuthorizationServerMetadata;
@@ -91,6 +92,16 @@ final readonly class McpController implements ControllerInterface
         if (count($authContextProviders) > 1) {
             throw new \InvalidArgumentException(sprintf('The APIs of the MCP server "%s" have different authContextProviders, which is not supported yet', $serverName), 1792000202);
         }
+        $customTools = [];
+        $uiResources = [];
+        foreach ($this->servers->appExtensions($serverName) as $objectName) {
+            $extension = $this->objectManager->get($objectName);
+            if (!$extension instanceof McpAppExtension) {
+                throw new \InvalidArgumentException(sprintf('The app extension "%s" of the MCP server "%s" does not implement %s', $objectName, $serverName, McpAppExtension::class), 1792000204);
+            }
+            array_push($customTools, ...$extension->tools());
+            array_push($uiResources, ...$extension->uiResources());
+        }
 
         return new McpServer(
             new ServerInfo(
@@ -115,6 +126,8 @@ final readonly class McpController implements ControllerInterface
             ],
             $this->logger,
             handshakeEra: $this->servers->handshakeEra($serverName),
+            customTools: $customTools,
+            uiResources: $uiResources,
         );
     }
 

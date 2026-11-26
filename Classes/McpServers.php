@@ -88,6 +88,14 @@ final class McpServers
     }
 
     /**
+     * @return list<string> the object names of the server's MCP App extensions, see McpAppExtension
+     */
+    public function appExtensions(string $serverName): array
+    {
+        return self::enabledKeys($this->settings($serverName)['appExtensions'] ?? []);
+    }
+
+    /**
      * The key of the server in Neos.OAuth.protectedResources, null if it is open to anonymous requests
      */
     public function protectedResource(string $serverName): ?string

@@ -8,6 +8,8 @@ use Neos\Api\Tests\Functional\Endpoint\EndpointTestCase;
 use Neos\Flow\Security\Authentication\AuthenticationManagerInterface;
 use Neos\Flow\Security\Authentication\Token\BearerToken;
 use Neos\Flow\Security\Authentication\TokenAndProviderFactoryInterface;
+use Neos\Mcp\McpServers;
+use Neos\Mcp\Tests\Functional\Fixtures\TestAppExtension;
 use Neos\Neos\Domain\Service\UserService;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\ResponseInterface;
@@ -142,11 +144,66 @@ class McpServerTest extends EndpointTestCase
     }
 
     #[Test]
+    public function appExtensionsAddTheirViewsAndTools(): void
+    {
+        $this->withAppExtension(function (): void {
+            $token = $this->boundToken('me.read');
+
+            $capabilities = $this->rpcResult($this->mcp('server/discover', [], $token))['capabilities'];
+            self::assertArrayHasKey('resources', $capabilities);
+            self::assertArrayHasKey('io.modelcontextprotocol/ui', $capabilities['extensions']);
+
+            $contents = $this->rpcResult($this->mcp('resources/read', ['uri' => TestAppExtension::VIEW], $token))['contents'];
+            self::assertSame('text/html;profile=mcp-app', $contents[0]['mimeType']);
+            self::assertSame('<!doctype html><title>Me</title>', $contents[0]['text']);
+
+            $tools = array_column($this->rpcResult($this->mcp('tools/list', [], $token))['tools'], null, 'name');
+            self::assertSame(['resourceUri' => TestAppExtension::VIEW], $tools['showMe']['_meta']['ui']);
+
+            $result = $this->rpcResult($this->mcp('tools/call', ['name' => 'showMe', 'arguments' => new \stdClass()], $token));
+            self::assertFalse($result['isError'] ?? false);
+            self::assertSame('editor', $result['structuredContent']['me']['account']['identifier']);
+        });
+    }
+
+    #[Test]
+    public function toolsOfAppExtensionsNeedTheirOperations(): void
+    {
+        $this->withAppExtension(function (): void {
+            $tools = array_column($this->rpcResult($this->mcp('tools/list', [], $this->boundToken('contentrepositories.read')))['tools'], 'name');
+
+            self::assertNotContains('showMe', $tools);
+        });
+    }
+
+    #[Test]
     public function requestsFromForeignOriginsAreRefused(): void
     {
         $response = $this->mcp('server/discover', [], $this->boundToken('me.read'), ['Origin' => 'https://attacker.example.com']);
 
         self::assertSame(403, $response->getStatusCode());
+    }
+
+    /**
+     * Runs the test with TestAppExtension enabled for the neos server
+     */
+    private function withAppExtension(\Closure $test): void
+    {
+        $servers = $this->objectManager->get(McpServers::class);
+        $settings = $this->getProtected($servers, 'servers');
+        $enabled = $settings;
+        $enabled['neos']['appExtensions'] = [TestAppExtension::class => true];
+        $this->inject($servers, 'servers', $enabled);
+        try {
+            $test();
+        } finally {
+            $this->inject($servers, 'servers', $settings);
+        }
+    }
+
+    private function getProtected(object $object, string $property): mixed
+    {
+        return (new \ReflectionProperty($object, $property))->getValue($object);
     }
 
     private function boundToken(string $scope, ?string $resource = self::RESOURCE): string
@@ -177,6 +234,9 @@ class McpServerTest extends EndpointTestCase
         ];
         if (isset($params['name'])) {
             $headers['Mcp-Name'] = $params['name'];
+        }
+        if (isset($params['uri'])) {
+            $headers['Mcp-Name'] = $params['uri'];
         }
         if ($bearer !== null) {
             $headers['Authorization'] = 'Bearer ' . $bearer;

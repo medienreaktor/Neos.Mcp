@@ -52,6 +52,9 @@ Neos:
         # Whether clients of the revisions 2024-11-05 to 2025-11-25 are served too: they send `initialize`, which is
         # answered without an Mcp-Session-Id, and nothing is kept between requests. false serves 2026-07-28 only
         handshakeEra: true
+        # MCP Apps: object names of McpAppExtension implementations, which add tools that open views, and the views.
+        # Neos.Mcp ships none; a package enables its own here, e.g. 'Vendor\Package\McpApps': true
+        appExtensions: {}
 
   OAuth:
     protectedResources:

@@ -21,6 +21,25 @@ account's privileges allow it, as over the API.
 The server is configured in `Neos.Mcp.servers.neos`, see `Configuration/Settings.yaml`. Other hosts than the OAuth
 issuer's go into `allowedHosts`.
 
+## MCP Apps
+
+The server can offer [MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview): tools that open an HTML
+view in the client. Neos.Mcp ships no views itself. A package adds them by implementing `Neos\Mcp\McpAppExtension`
+(its tools and their `ui://` views, see `CustomTool` and `UiResource` of medienreaktor/neos-openapi-mcp) and enabling
+the implementation for a server:
+
+```yaml
+Neos:
+  Mcp:
+    servers:
+      neos:
+        appExtensions:
+          'Vendor\Package\Mcp\MyApps': true
+```
+
+The tools of an extension call the server's operations with the caller's token. A tool is listed only if the token
+and the account allow all the operations it uses.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
