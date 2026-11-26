@@ -19,6 +19,11 @@ class McpServerTest extends EndpointTestCase
 {
     private const string RESOURCE = 'http://localhost/mcp';
     private const string PROTOCOL_VERSION = '2026-07-28';
+    private const array INITIALIZE_PARAMS = [
+        'protocolVersion' => '2025-11-25',
+        'capabilities' => [],
+        'clientInfo' => ['name' => 'handshake-era-client', 'version' => '1.0'],
+    ];
 
     protected function setUp(): void
     {
@@ -114,6 +119,29 @@ class McpServerTest extends EndpointTestCase
     }
 
     #[Test]
+    public function handshakeEraClientsWithoutTokenArePointedToTheResourceMetadata(): void
+    {
+        $response = $this->handshakeEraMcp('initialize', self::INITIALIZE_PARAMS, null);
+
+        self::assertSame(401, $response->getStatusCode());
+        self::assertSame('Bearer resource_metadata="http://localhost/.well-known/oauth-protected-resource/mcp"', $response->getHeaderLine('WWW-Authenticate'));
+    }
+
+    #[Test]
+    public function handshakeEraClientsAreServedWithoutASession(): void
+    {
+        $response = $this->handshakeEraMcp('initialize', self::INITIALIZE_PARAMS, $this->boundToken('me.read'));
+        $result = $this->rpcResult($response);
+        self::assertSame('2025-11-25', $result['protocolVersion']);
+        self::assertSame('neos', $result['serverInfo']['name']);
+        self::assertFalse($response->hasHeader('Mcp-Session-Id'));
+
+        $result = $this->rpcResult($this->handshakeEraMcp('tools/call', ['name' => 'getMe', 'arguments' => new \stdClass()], $this->boundToken('me.read')));
+        self::assertFalse($result['isError'] ?? false);
+        self::assertSame('editor', $result['structuredContent']['account']['identifier']);
+    }
+
+    #[Test]
     public function requestsFromForeignOriginsAreRefused(): void
     {
         $response = $this->mcp('server/discover', [], $this->boundToken('me.read'), ['Origin' => 'https://attacker.example.com']);
@@ -157,6 +185,29 @@ class McpServerTest extends EndpointTestCase
             'io.modelcontextprotocol/protocolVersion' => self::PROTOCOL_VERSION,
             'io.modelcontextprotocol/clientCapabilities' => new \stdClass(),
         ];
+        $body = json_encode(['jsonrpc' => '2.0', 'id' => 1, 'method' => $method, 'params' => $params], JSON_THROW_ON_ERROR);
+        return $this->browser->sendRequest(new ServerRequest('POST', self::RESOURCE, $headers, $body));
+    }
+
+    /**
+     * A JSON-RPC request as a client of the revisions before 2026-07-28 sends it: the revision in the header only
+     *
+     * @param array<string, mixed> $params
+     */
+    private function handshakeEraMcp(string $method, array $params, ?string $bearer): ResponseInterface
+    {
+        $this->resetAuthenticationState();
+        $headers = [
+            'Content-Type' => 'application/json',
+            'Accept' => 'application/json, text/event-stream',
+            'MCP-Protocol-Version' => $method === 'initialize' ? '2025-11-25' : '2025-06-18',
+        ];
+        if ($bearer !== null) {
+            $headers['Authorization'] = 'Bearer ' . $bearer;
+        }
+        if (isset($params['capabilities']) && $params['capabilities'] === []) {
+            $params['capabilities'] = new \stdClass();
+        }
         $body = json_encode(['jsonrpc' => '2.0', 'id' => 1, 'method' => $method, 'params' => $params], JSON_THROW_ON_ERROR);
         return $this->browser->sendRequest(new ServerRequest('POST', self::RESOURCE, $headers, $body));
     }

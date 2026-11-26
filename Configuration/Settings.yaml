@@ -1,7 +1,8 @@
 Neos:
   Mcp:
     # The MCP servers, by name. Each one offers the operations of neos/openapi APIs as tools, over the Streamable HTTP
-    # transport of MCP 2026-07-28 (stateless). A server is removed by setting it to ~
+    # transport of MCP 2026-07-28 (stateless) and, unless handshakeEra is false, of the revisions before it (without
+    # sessions). A server is removed by setting it to ~
     servers:
       # The Neos API (Neos.Api) at /mcp
       neos:
@@ -48,6 +49,9 @@ Neos:
         # Hosts the Host header may name, against DNS rebinding; an Origin header must be the request's own origin.
         # The issuer's host is always allowed
         allowedHosts: ['localhost', '127.0.0.1', '[::1]']
+        # Whether clients of the revisions 2024-11-05 to 2025-11-25 are served too: they send `initialize`, which is
+        # answered without an Mcp-Session-Id, and nothing is kept between requests. false serves 2026-07-28 only
+        handshakeEra: true
 
   OAuth:
     protectedResources:

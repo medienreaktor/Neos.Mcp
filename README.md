@@ -2,7 +2,8 @@
 
 An [MCP](https://modelcontextprotocol.io) server for Neos on `/mcp`: every operation of the Neos API (Neos.Api) is a
 tool, built by [medienreaktor/neos-openapi-mcp](https://github.com/medienreaktor/neos-openapi-mcp). It speaks MCP 2026-07-28
-(stateless Streamable HTTP).
+(stateless Streamable HTTP) and, for clients that don't yet, the revisions 2024-11-05 to 2025-11-25 on the same
+endpoint, without sessions. Set `handshakeEra: false` on a server to serve 2026-07-28 only.
 
 ## Usage
 

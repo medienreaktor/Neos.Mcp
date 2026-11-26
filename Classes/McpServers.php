@@ -97,6 +97,14 @@ final class McpServers
     }
 
     /**
+     * Whether clients of the MCP revisions before 2026-07-28 are served too (`initialize`, without a session)
+     */
+    public function handshakeEra(string $serverName): bool
+    {
+        return (bool)($this->settings($serverName)['handshakeEra'] ?? true);
+    }
+
+    /**
      * @return list<string> the hosts the Origin or Host header may name, against DNS rebinding
      */
     public function allowedHosts(string $serverName): array

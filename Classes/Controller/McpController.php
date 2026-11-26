@@ -114,6 +114,7 @@ final readonly class McpController implements ControllerInterface
                 new DnsRebindingProtectionMiddleware($this->allowedHosts($serverName), responseFactory: $factory, streamFactory: $factory),
             ],
             $this->logger,
+            handshakeEra: $this->servers->handshakeEra($serverName),
         );
     }
 
