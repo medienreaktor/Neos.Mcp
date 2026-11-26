@@ -89,7 +89,7 @@ class McpServerTest extends EndpointTestCase
     #[Test]
     public function toolsRunTheOperationAsTheTokensAccount(): void
     {
-        $result = $this->rpcResult($this->mcp('tools/call', ['name' => 'getMe', 'arguments' => []], $this->boundToken('me.read')));
+        $result = $this->rpcResult($this->mcp('tools/call', ['name' => 'getMe', 'arguments' => new \stdClass()], $this->boundToken('me.read')));
 
         self::assertFalse($result['isError'] ?? false);
         self::assertSame('editor', $result['structuredContent']['account']['identifier']);
@@ -108,7 +108,7 @@ class McpServerTest extends EndpointTestCase
     #[Test]
     public function toolsTheTokenDoesntGrantCannotBeCalled(): void
     {
-        $response = $this->mcp('tools/call', ['name' => 'createUser', 'arguments' => []], $this->boundToken('me.read'));
+        $response = $this->mcp('tools/call', ['name' => 'createUser', 'arguments' => new \stdClass()], $this->boundToken('me.read'));
 
         self::assertSame(-32602, self::json($response)['error']['code'] ?? null, (string)$response->getBody());
     }

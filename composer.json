@@ -8,7 +8,7 @@
         "neos/flow": "^9.0",
         "medienreaktor/neos-oauth": "^0.1.2",
         "neos/openapi-flowadapter": "*",
-        "medienreaktor/neos-openapi-mcp": "^0.1.2",
+        "medienreaktor/neos-openapi-mcp": "^0.2",
         "guzzlehttp/psr7": "^2.4",
         "medienreaktor/neos-api": "^2.0"
     },
