@@ -38,7 +38,9 @@ Neos:
 ```
 
 The tools of an extension call the server's operations with the caller's token. A tool is listed only if the token
-and the account allow all the operations it uses.
+and the account allow all the operations it uses. With `operationToolMeta()`, an extension can also give operation
+tools a `_meta`, e.g. to hide an operation only its views call from the model (`visibility: ["app"]`). That is a hint
+to the host, not access control: the operation's security applies to every call.
 
 ## License
 

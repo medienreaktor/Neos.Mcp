@@ -94,6 +94,7 @@ final readonly class McpController implements ControllerInterface
         }
         $customTools = [];
         $uiResources = [];
+        $operationToolMeta = [];
         foreach ($this->servers->appExtensions($serverName) as $objectName) {
             $extension = $this->objectManager->get($objectName);
             if (!$extension instanceof McpAppExtension) {
@@ -101,6 +102,9 @@ final readonly class McpController implements ControllerInterface
             }
             array_push($customTools, ...$extension->tools());
             array_push($uiResources, ...$extension->uiResources());
+            foreach ($extension->operationToolMeta() as $toolName => $meta) {
+                $operationToolMeta[$toolName] = array_replace($operationToolMeta[$toolName] ?? [], $meta);
+            }
         }
 
         return new McpServer(
@@ -128,6 +132,7 @@ final readonly class McpController implements ControllerInterface
             handshakeEra: $this->servers->handshakeEra($serverName),
             customTools: $customTools,
             uiResources: $uiResources,
+            operationToolMeta: $operationToolMeta,
         );
     }
 

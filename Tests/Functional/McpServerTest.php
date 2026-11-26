@@ -159,6 +159,7 @@ class McpServerTest extends EndpointTestCase
 
             $tools = array_column($this->rpcResult($this->mcp('tools/list', [], $token))['tools'], null, 'name');
             self::assertSame(['resourceUri' => TestAppExtension::VIEW], $tools['showMe']['_meta']['ui']);
+            self::assertSame(['visibility' => ['model', 'app']], $tools['getMe']['_meta']['ui']);
 
             $result = $this->rpcResult($this->mcp('tools/call', ['name' => 'showMe', 'arguments' => new \stdClass()], $token));
             self::assertFalse($result['isError'] ?? false);

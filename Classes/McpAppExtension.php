@@ -23,4 +23,13 @@ interface McpAppExtension
      * @return list<UiResource> the views the tools open
      */
     public function uiResources(): array;
+
+    /**
+     * The `_meta` of the server's operation tools, by tool name, e.g. to hide an operation only the views call from
+     * the model: `['createThing' => ['ui' => new UiToolMeta(visibility: [ToolVisibility::App])]]`. That is a hint to
+     * the host, the operation's own security still applies
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function operationToolMeta(): array;
 }

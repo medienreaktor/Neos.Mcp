@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Neos\Mcp\Tests\Functional\Fixtures;
 
 use Mcp\Schema\Content\TextContent;
+use Mcp\Schema\Extension\Apps\ToolVisibility;
 use Mcp\Schema\Extension\Apps\UiToolMeta;
 use Mcp\Schema\Result\CallToolResult;
 use Mcp\Schema\Tool;
@@ -50,5 +51,10 @@ final class TestAppExtension implements McpAppExtension
     public function uiResources(): array
     {
         return [new UiResource(self::VIEW, 'me', static fn (): string => '<!doctype html><title>Me</title>')];
+    }
+
+    public function operationToolMeta(): array
+    {
+        return ['getMe' => ['ui' => new UiToolMeta(visibility: [ToolVisibility::Model, ToolVisibility::App])]];
     }
 }
