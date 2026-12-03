@@ -17,7 +17,8 @@ Neos:
           documents (pages) with content below them, in workspaces and dimension space points (e.g. languages).
 
           Reading
-          - Start with listSites, then listNodes or getNode. getNodeType tells a node type's properties.
+          - Start with listSites, then getSiteNode for a site's content (include=children for its first pages), then
+            listNodes or getNode below it. getNodeType tells a node type's properties.
           - workspaceName defaults to "live" (the published website). dimensionSpacePoint is a JSON string such as
             {"language":"en_US"} and defaults to the site's default.
           - Use include (e.g. "children,references") instead of one call per node.
