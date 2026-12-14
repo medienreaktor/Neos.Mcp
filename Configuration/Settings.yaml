@@ -46,7 +46,7 @@ Neos:
           exclude: []
         # PSR-15 middlewares around each operation call, e.g. to turn exceptions into problem responses, by key
         operationMiddlewares:
-          'Neos.Api:oauthChallenge': 'Neos\Api\Infrastructure\Http\OAuthChallengeMiddleware'
+          'Neos.Api:oauthChallenge': 'Neos\Api\Http\OAuthChallengeMiddleware'
         # The key of the server in Neos.OAuth.protectedResources (below): requests need an access token for it, and
         # get a 401 pointing to its metadata otherwise
         protectedResource: 'Neos.Mcp:Neos'
