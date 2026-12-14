@@ -29,7 +29,8 @@ Neos:
           Changing content
           - Never change "live" directly. Work in the user's personal workspace (listWorkspaces shows it; create it with
             createWorkspace if there is none) or a shared one they name.
-          - Show what changed with listWorkspaceChanges. Call publishWorkspace only when the user asks to publish.
+          - Show what changed with listWorkspaceChanges, getWorkspaceChangeDiff tells what a change does. Call
+            publishWorkspace only when the user asks to publish.
           - A node with isShineThrough shows another language's content: create a variant with createNodeVariant first.
 
           Ask before calling discardWorkspace, deleteNode, deleteSite, deleteUser, deleteWorkspace or flushCaches.
