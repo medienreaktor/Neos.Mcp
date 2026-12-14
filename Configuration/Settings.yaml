@@ -20,7 +20,7 @@ Neos:
           - Start with listSites, then getSite for a site's nodeAggregateId (its site node), then listNodeChildren
             for its pages. getNodeType tells a node type's properties.
           - Nodes are always read in a workspace ("live" is the published website) and a dimensionSpacePoint, a JSON
-            string such as {"language":"en_US"}, {} without dimensions: getContentRepository lists the points.
+            string such as {"language":"en_US"}, omitted only without dimensions: getContentRepository lists them.
           - getNode reads a node; listNodeChildren, listNodeDescendants, listNodeAncestors, listNodeReferences,
             listNodeBackReferences and listNodeVariants what is related to it. listNodes searches the whole workspace
             or reads several nodes by filterByNodeAggregateId in one call.
